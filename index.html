@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武馆学员管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3a5f, #2c5282);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 15px;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab:hover {
+            background: #f5f7fa;
+        }
+        .tab.active {
+            color: #2c5282;
+            border-bottom-color: #2c5282;
+            font-weight: bold;
+        }
+        .tab-content {
+            background: white;
+            padding: 25px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2c5282;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #2c5282;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1e3a5f;
+        }
+        .btn-success {
+            background: #38a169;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #2f855a;
+        }
+        .btn-warning {
+            background: #dd6b20;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #c05621;
+        }
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c53030;
+        }
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table th,
+        table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        table tr:hover {
+            background: #f7fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-green {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .badge-yellow {
+            background: #feebc8;
+            color: #744210;
+        }
+        .badge-red {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .badge-blue {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+        .badge-orange {
+            background: #feebc8;
+            color: #744210;
+        }
+        .price {
+            color: #e53e3e;
+            font-weight: 600;
+        }
+        .alert {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+        .alert-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2d3748;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .rank-list {
+            list-style: none;
+        }
+        .rank-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+        .rank-item:hover {
+            background: #f7fafc;
+        }
+        .rank-number {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 14px;
+        }
+        .rank-item:nth-child(1) .rank-number {
+            background: #f6e05e;
+            color: #744210;
+        }
+        .rank-item:nth-child(2) .rank-number {
+            background: #cbd5e0;
+            color: #2d3748;
+        }
+        .rank-item:nth-child(3) .rank-number {
+            background: #ed8936;
+            color: #fff;
+        }
+        .rank-name {
+            flex: 1;
+            font-size: 15px;
+        }
+        .rank-count {
+            background: #2c5282;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .warning-card {
+            background: linear-gradient(135deg, #fff5f5, #fffaf0);
+            border-left: 4px solid #e53e3e;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .warning-info h4 {
+            color: #742a2a;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+        .warning-info p {
+            color: #718096;
+            font-size: 13px;
+        }
+        .warning-days {
+            text-align: right;
+        }
+        .warning-days .days {
+            font-size: 28px;
+            font-weight: bold;
+            color: #e53e3e;
+        }
+        .warning-days .text {
+            font-size: 12px;
+            color: #718096;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+        .stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .checkin-section {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .checkin-form {
+            flex: 1;
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .checkin-result {
+            flex: 1;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #a0aec0;
+        }
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🥋 武馆学员管理系统</h1>
+        <p>学员档案 · 收费管理 · 签到系统</p>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="dashboard">数据概览</button>
+            <button class="tab" data-tab="students">学员档案</button>
+            <button class="tab" data-tab="packages">学费套餐</button>
+            <button class="tab" data-tab="purchases">购买套餐</button>
+            <button class="tab" data-tab="checkin">每日签到</button>
+            <button class="tab" data-tab="rank">签到排行</button>
+            <button class="tab" data-tab="warnings">过期提醒</button>
+        </div>
+
+        <div class="tab-content">
+            <div id="dashboard" class="tab-pane active">
+                <div class="section-title">数据概览</div>
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-students">0</div>
+                        <div class="stat-label">学员总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-packages">0</div>
+                        <div class="stat-label">套餐种类</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-checkins">0</div>
+                        <div class="stat-label">今日签到</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-warnings">0</div>
+                        <div class="stat-label">即将过期</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <div class="section-title">签到排行榜（本月）</div>
+                        <div id="dashboard-rank"></div>
+                    </div>
+                    <div>
+                        <div class="section-title">即将过期提醒</div>
+                        <div id="dashboard-warnings"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="students" class="tab-pane">
+                <div class="section-title">学员档案管理</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>姓名</label>
+                        <input type="text" id="student-name" placeholder="请输入姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>手机</label>
+                        <input type="text" id="student-phone" placeholder="请输入手机号">
+                    </div>
+                    <div class="form-group">
+                        <label>入馆日期</label>
+                        <input type="date" id="student-join-date">
+                    </div>
+                    <div class="form-group">
+                        <label>学习项目</label>
+                        <select id="student-project">
+                            <option value="散打">散打</option>
+                            <option value="太极">太极</option>
+                            <option value="搏击">搏击</option>
+                            <option value="综合格斗">综合格斗</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>当前状态</label>
+                        <select id="student-status">
+                            <option value="在籍">在籍</option>
+                            <option value="休学">休学</option>
+                            <option value="退出">退出</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button class="btn btn-primary" onclick="addStudent()">添加学员</button>
+                    </div>
+                </div>
+                <table id="students-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>姓名</th>
+                            <th>手机</th>
+                            <th>入馆日期</th>
+                            <th>学习项目</th>
+                            <th>当前状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="packages" class="tab-pane">
+                <div class="section-title">学费套餐管理</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>套餐名</label>
+                        <input type="text" id="package-name" placeholder="请输入套餐名">
+                    </div>
+                    <div class="form-group">
+                        <label>价格（元）</label>
+                        <input type="number" id="package-price" placeholder="请输入价格" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>有效天数</label>
+                        <input type="number" id="package-days" placeholder="请输入有效天数" min="1">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button class="btn btn-primary" onclick="addPackage()">添加套餐</button>
+                    </div>
+                </div>
+                <table id="packages-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>套餐名</th>
+                            <th>价格</th>
+                            <th>有效天数</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="purchases" class="tab-pane">
+                <div class="section-title">购买套餐</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>选择学员</label>
+                        <select id="purchase-student">
+                            <option value="">请选择学员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>选择套餐</label>
+                        <select id="purchase-package">
+                            <option value="">请选择套餐</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button class="btn btn-success" onclick="addPurchase()">购买套餐</button>
+                    </div>
+                </div>
+                <div id="purchase-message"></div>
+                <table id="purchases-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>学员</th>
+                            <th>套餐</th>
+                            <th>购买日期</th>
+                            <th>有效期截止</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="checkin" class="tab-pane">
+                <div class="section-title">每日签到</div>
+                <div class="checkin-section">
+                    <div class="checkin-form">
+                        <div class="form-group">
+                            <label>选择学员</label>
+                            <select id="checkin-student">
+                                <option value="">请选择学员</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-success" style="width: 100%; padding: 15px; font-size: 16px;" onclick="doCheckIn()">
+                            ✅ 立即签到
+                        </button>
+                        <div id="checkin-message" style="margin-top: 15px;"></div>
+                    </div>
+                    <div class="checkin-result">
+                        <div class="section-title" style="font-size: 16px; margin-top: 0;">最近签到记录</div>
+                        <table id="checkins-table">
+                            <thead>
+                                <tr>
+                                    <th>学员</th>
+                                    <th>签到日期</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="rank" class="tab-pane">
+                <div class="section-title">本月签到次数排行（前10名）</div>
+                <div id="rank-list"></div>
+            </div>
+
+            <div id="warnings" class="tab-pane">
+                <div class="section-title">即将过期提醒（7天内）</div>
+                <div id="warnings-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">编辑学员</div>
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="edit-name">
+            </div>
+            <div class="form-group">
+                <label>手机</label>
+                <input type="text" id="edit-phone">
+            </div>
+            <div class="form-group">
+                <label>入馆日期</label>
+                <input type="date" id="edit-join-date">
+            </div>
+            <div class="form-group">
+                <label>学习项目</label>
+                <select id="edit-project">
+                    <option value="散打">散打</option>
+                    <option value="太极">太极</option>
+                    <option value="搏击">搏击</option>
+                    <option value="综合格斗">综合格斗</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>当前状态</label>
+                <select id="edit-status">
+                    <option value="在籍">在籍</option>
+                    <option value="休学">休学</option>
+                    <option value="退出">退出</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveStudent()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-package-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">编辑套餐</div>
+            <input type="hidden" id="edit-package-id">
+            <div class="form-group">
+                <label>套餐名</label>
+                <input type="text" id="edit-package-name">
+            </div>
+            <div class="form-group">
+                <label>价格（元）</label>
+                <input type="number" id="edit-package-price" min="0">
+            </div>
+            <div class="form-group">
+                <label>有效天数</label>
+                <input type="number" id="edit-package-days" min="1">
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closePackageModal()">取消</button>
+                <button class="btn btn-primary" onclick="savePackage()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showMessage(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            const className = type === 'success' ? 'alert-success' : 'alert-error';
+            container.innerHTML = `<div class="alert ${className}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+
+        function getStatusBadge(status) {
+            const classes = {
+                '在籍': 'badge-green',
+                '休学': 'badge-yellow',
+                '退出': 'badge-red'
+            };
+            return `<span class="badge ${classes[status] || 'badge-blue'}">${status}</span>`;
+        }
+
+        function formatPrice(fen) {
+            return '¥' + (fen / 100).toFixed(2);
+        }
+
+        function getToday() {
+            const now = new Date();
+            return now.toISOString().split('T')[0];
+        }
+
+        async function apiRequest(url, method, data) {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            const response = await fetch(API_BASE + url, options);
+            return await response.json();
+        }
+
+        async function loadStudents() {
+            const res = await apiRequest('/students', 'GET');
+            const tbody = document.querySelector('#students-table tbody');
+            if (res.code === 200 && res.data) {
+                tbody.innerHTML = res.data.map(s => `
+                    <tr>
+                        <td>${s.id}</td>
+                        <td>${s.name}</td>
+                        <td>${s.phone}</td>
+                        <td>${s.join_date}</td>
+                        <td><span class="badge badge-blue">${s.project}</span></td>
+                        <td>${getStatusBadge(s.status)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editStudent(${s.id})">编辑</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 30px; color: #a0aec0;">暂无数据</td></tr>';
+            }
+            loadStudentSelects();
+            loadDashboard();
+        }
+
+        async function loadStudentSelects() {
+            const res = await apiRequest('/students', 'GET');
+            if (res.code === 200 && res.data) {
+                const options = res.data.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                document.getElementById('purchase-student').innerHTML = '<option value="">请选择学员</option>' + options;
+                document.getElementById('checkin-student').innerHTML = '<option value="">请选择学员</option>' + options;
+            }
+        }
+
+        async function addStudent() {
+            const name = document.getElementById('student-name').value.trim();
+            const phone = document.getElementById('student-phone').value.trim();
+            const joinDate = document.getElementById('student-join-date').value || getToday();
+            const project = document.getElementById('student-project').value;
+            const status = document.getElementById('student-status').value;
+
+            if (!name || !phone) {
+                alert('请填写姓名和手机号');
+                return;
+            }
+
+            const res = await apiRequest('/students', 'POST', { name, phone, join_date: joinDate, project, status });
+            if (res.code === 200) {
+                document.getElementById('student-name').value = '';
+                document.getElementById('student-phone').value = '';
+                document.getElementById('student-join-date').value = '';
+                loadStudents();
+            } else {
+                alert(res.message);
+            }
+        }
+
+        function editStudent(id) {
+            const row = document.querySelector(`#students-table tbody tr td:first-child`);
+            const rows = document.querySelectorAll('#students-table tbody tr');
+            let student = null;
+            rows.forEach(r => {
+                if (parseInt(r.cells[0].textContent) === id) {
+                    student = {
+                        id: id,
+                        name: r.cells[1].textContent,
+                        phone: r.cells[2].textContent,
+                        join_date: r.cells[3].textContent,
+                        project: r.cells[4].textContent,
+                        status: r.cells[5].textContent
+                    };
+                }
+            });
+
+            if (student) {
+                document.getElementById('edit-id').value = student.id;
+                document.getElementById('edit-name').value = student.name;
+                document.getElementById('edit-phone').value = student.phone;
+                document.getElementById('edit-join-date').value = student.join_date;
+                document.getElementById('edit-project').value = student.project;
+                document.getElementById('edit-status').value = student.status;
+                document.getElementById('edit-modal').classList.add('active');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('edit-modal').classList.remove('active');
+        }
+
+        async function saveStudent() {
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                name: document.getElementById('edit-name').value.trim(),
+                phone: document.getElementById('edit-phone').value.trim(),
+                join_date: document.getElementById('edit-join-date').value,
+                project: document.getElementById('edit-project').value,
+                status: document.getElementById('edit-status').value
+            };
+
+            const res = await apiRequest('/students/' + id, 'PUT', data);
+            if (res.code === 200) {
+                closeModal();
+                loadStudents();
+            } else {
+                alert(res.message);
+            }
+        }
+
+        async function deleteStudent(id) {
+            if (!confirm('确定要删除该学员吗？相关的购买记录和签到记录也会被删除。')) return;
+            const res = await apiRequest('/students/' + id, 'DELETE');
+            if (res.code === 200) {
+                loadStudents();
+            } else {
+                alert(res.message);
+            }
+        }
+
+        async function loadPackages() {
+            const res = await apiRequest('/packages', 'GET');
+            const tbody = document.querySelector('#packages-table tbody');
+            if (res.code === 200 && res.data) {
+                tbody.innerHTML = res.data.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td class="price">${formatPrice(p.price)}</td>
+                        <td>${p.valid_days} 天</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editPackage(${p.id})">编辑</button>
+                            <button class="btn btn-sm btn-danger" onclick="deletePackage(${p.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                const options = res.data.map(p => `<option value="${p.id}">${p.name} (${formatPrice(p.price)}, ${p.valid_days}天)</option>`).join('');
+                document.getElementById('purchase-package').innerHTML = '<option value="">请选择套餐</option>' + options;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 30px; color: #a0aec0;">暂无数据</td></tr>';
+            }
+            loadDashboard();
+        }
+
+        async function addPackage() {
+            const name = document.getElementById('package-name').value.trim();
+            const price = parseFloat(document.getElementById('package-price').value) * 100;
+            const validDays = parseInt(document.getElementById('package-days').value);
+
+            if (!name || !price || !validDays) {
+                alert('请填写完整信息');
+                return;
+            }
+
+            const res = await apiRequest('/packages', 'POST', { name, price: Math.round(price), valid_days: validDays });
+            if (res.code === 200) {
+                document.getElementById('package-name').value = '';
+                document.getElementById('package-price').value = '';
+                document.getElementById('package-days').value = '';
+                loadPackages();
+            } else {
+                alert(res.message);
+            }
+        }
+
+        function editPackage(id) {
+            const rows = document.querySelectorAll('#packages-table tbody tr');
+            let pkg = null;
+            rows.forEach(r => {
+                if (parseInt(r.cells[0].textContent) === id) {
+                    const priceText = r.cells[2].textContent.replace('¥', '').trim();
+                    pkg = {
+                        id: id,
+                        name: r.cells[1].textContent,
+                        price: parseFloat(priceText),
+                        valid_days: parseInt(r.cells[3].textContent)
+                    };
+                }
+            });
+
+            if (pkg) {
+                document.getElementById('edit-package-id').value = pkg.id;
+                document.getElementById('edit-package-name').value = pkg.name;
+                document.getElementById('edit-package-price').value = pkg.price;
+                document.getElementById('edit-package-days').value = pkg.valid_days;
+                document.getElementById('edit-package-modal').classList.add('active');
+            }
+        }
+
+        function closePackageModal() {
+            document.getElementById('edit-package-modal').classList.remove('active');
+        }
+
+        async function savePackage() {
+            const id = document.getElementById('edit-package-id').value;
+            const data = {
+                name: document.getElementById('edit-package-name').value.trim(),
+                price: Math.round(parseFloat(document.getElementById('edit-package-price').value) * 100),
+                valid_days: parseInt(document.getElementById('edit-package-days').value)
+            };
+
+            const res = await apiRequest('/packages/' + id, 'PUT', data);
+            if (res.code === 200) {
+                closePackageModal();
+                loadPackages();
+            } else {
+                alert(res.message);
+            }
+        }
+
+        async function deletePackage(id) {
+            if (!confirm('确定要删除该套餐吗？')) return;
+            const res = await apiRequest('/packages/' + id, 'DELETE');
+            if (res.code === 200) {
+                loadPackages();
+            } else {
+                alert(res.message);
+            }
+        }
+
+        async function loadPurchases() {
+            const res = await apiRequest('/purchases', 'GET');
+            const tbody = document.querySelector('#purchases-table tbody');
+            if (res.code === 200 && res.data) {
+                const today = getToday();
+                tbody.innerHTML = res.data.map(p => {
+                    const isExpired = p.expire_date < today;
+                    return `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.student_name}</td>
+                            <td>${p.package_name}</td>
+                            <td>${p.purchase_date}</td>
+                            <td>
+                                ${p.expire_date}
+                                ${isExpired ? '<span class="badge badge-red" style="margin-left: 5px;">已过期</span>' : '<span class="badge badge-green" style="margin-left: 5px;">有效</span>'}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 30px; color: #a0aec0;">暂无数据</td></tr>';
+            }
+        }
+
+        async function addPurchase() {
+            const studentId = document.getElementById('purchase-student').value;
+            const packageId = document.getElementById('purchase-package').value;
+
+            if (!studentId || !packageId) {
+                alert('请选择学员和套餐');
+                return;
+            }
+
+            const res = await apiRequest('/purchases', 'POST', { student_id: parseInt(studentId), package_id: parseInt(packageId) });
+            if (res.code === 200) {
+                showMessage('purchase-message', res.message, 'success');
+                document.getElementById('purchase-student').value = '';
+                document.getElementById('purchase-package').value = '';
+                loadPurchases();
+                loadDashboard();
+            } else {
+                showMessage('purchase-message', res.message, 'error');
+            }
+        }
+
+        async function doCheckIn() {
+            const studentId = document.getElementById('checkin-student').value;
+            if (!studentId) {
+                alert('请选择学员');
+                return;
+            }
+
+            const res = await apiRequest('/checkins', 'POST', { student_id: parseInt(studentId) });
+            if (res.code === 200) {
+                showMessage('checkin-message', '✅ ' + res.message, 'success');
+                document.getElementById('checkin-student').value = '';
+                loadCheckIns();
+                loadRank();
+                loadDashboard();
+            } else {
+                showMessage('checkin-message', '❌ ' + res.message, 'error');
+            }
+        }
+
+        async function loadCheckIns() {
+            const res = await apiRequest('/checkins', 'GET');
+            const tbody = document.querySelector('#checkins-table tbody');
+            if (res.code === 200 && res.data && res.data.length > 0) {
+                tbody.innerHTML = res.data.map(c => `
+                    <tr>
+                        <td>${c.student_name}</td>
+                        <td>${c.check_date}</td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; padding: 30px; color: #a0aec0;">暂无签到记录</td></tr>';
+            }
+        }
+
+        async function loadRank() {
+            const res = await apiRequest('/checkin-rank', 'GET');
+            const container = document.getElementById('rank-list');
+            if (res.code === 200 && res.data && res.data.length > 0) {
+                container.innerHTML = `
+                    <ul class="rank-list">
+                        ${res.data.map((r, i) => `
+                            <li class="rank-item">
+                                <div class="rank-number">${i + 1}</div>
+                                <div class="rank-name">${r.student_name}</div>
+                                <div class="rank-count">${r.count} 次</div>
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+                document.getElementById('dashboard-rank').innerHTML = `
+                    <ul class="rank-list" style="max-height: 300px; overflow-y: auto;">
+                        ${res.data.slice(0, 5).map((r, i) => `
+                            <li class="rank-item">
+                                <div class="rank-number">${i + 1}</div>
+                                <div class="rank-name">${r.student_name}</div>
+                                <div class="rank-count">${r.count} 次</div>
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+            } else {
+                const empty = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>本月暂无签到记录</div>
+                    </div>
+                `;
+                container.innerHTML = empty;
+                document.getElementById('dashboard-rank').innerHTML = empty;
+            }
+        }
+
+        async function loadWarnings() {
+            const res = await apiRequest('/expire-warnings', 'GET');
+            const container = document.getElementById('warnings-list');
+            if (res.code === 200 && res.data && res.data.length > 0) {
+                container.innerHTML = res.data.map(w => `
+                    <div class="warning-card">
+                        <div class="warning-info">
+                            <h4>${w.student_name} - ${w.package_name}</h4>
+                            <p>有效期截止：${w.expire_date}</p>
+                        </div>
+                        <div class="warning-days">
+                            <div class="days">${w.days_left}</div>
+                            <div class="text">天后过期</div>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('dashboard-warnings').innerHTML = `
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        ${res.data.slice(0, 5).map(w => `
+                            <div class="warning-card">
+                                <div class="warning-info">
+                                    <h4>${w.student_name}</h4>
+                                    <p>${w.package_name} · ${w.expire_date}</p>
+                                </div>
+                                <div class="warning-days">
+                                    <div class="days">${w.days_left}</div>
+                                    <div class="text">天</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                document.getElementById('stat-warnings').textContent = res.data.length;
+            } else {
+                const empty = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎉</div>
+                        <div>暂无即将过期的套餐</div>
+                    </div>
+                `;
+                container.innerHTML = empty;
+                document.getElementById('dashboard-warnings').innerHTML = empty;
+                document.getElementById('stat-warnings').textContent = '0';
+            }
+        }
+
+        async function loadDashboard() {
+            const studentsRes = await apiRequest('/students', 'GET');
+            const packagesRes = await apiRequest('/packages', 'GET');
+            const checkinsRes = await apiRequest('/checkins?date=' + getToday(), 'GET');
+
+            document.getElementById('stat-students').textContent = studentsRes.data ? studentsRes.data.length : 0;
+            document.getElementById('stat-packages').textContent = packagesRes.data ? packagesRes.data.length : 0;
+            document.getElementById('stat-checkins').textContent = checkinsRes.data ? checkinsRes.data.length : 0;
+        }
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+
+        document.getElementById('student-join-date').value = getToday();
+
+        loadStudents();
+        loadPackages();
+        loadPurchases();
+        loadCheckIns();
+        loadRank();
+        loadWarnings();
+        loadDashboard();
+    </script>
+</body>
+</html>
